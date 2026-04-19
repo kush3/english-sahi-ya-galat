@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Sahi Ya Galat? — SSC/Banking Error Detection Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --bg-card: #FFFFFF;
+    --bg-warm: #FFF8F0;
+    --text-primary: #1A1A1A;
+    --text-secondary: #5A5A5A;
+    --text-muted: #8A8A8A;
+    --accent: #E85D26;
+    --accent-light: #FFF0EA;
+    --accent-dark: #C44D1E;
+    --green: #1B8C4E;
+    --green-light: #E8F5E9;
+    --green-bg: #F0FFF4;
+    --red: #D32F2F;
+    --red-light: #FFEBEE;
+    --red-bg: #FFF5F5;
+    --yellow: #F9A825;
+    --yellow-light: #FFFDE7;
+    --border: #E8E0D8;
+    --border-light: #F0EBE4;
+    --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 30px rgba(0,0,0,0.1);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', 'Noto Sans Devanagari', sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #1A1A1A 0%, #2D2D2D 100%);
+    color: white;
+    padding: 24px 20px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--accent), var(--yellow), var(--green), var(--accent));
+  }
+
+  .header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+
+  .header-logo {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: white;
+    letter-spacing: -1px;
+    flex-shrink: 0;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+
+  .header h1 span {
+    color: var(--accent);
+  }
+
+  .header-sub {
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 4px;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+  }
+
+  .header-credit {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .credit-by {
+    font-size: 12px;
+    color: rgba(255,255,255,0.5);
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .credit-by strong {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .credit-tagline {
+    font-size: 12px;
+    color: var(--accent);
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-weight: 600;
+    padding-left: 10px;
+    border-left: 1px solid rgba(255,255,255,0.15);
+  }
+
+  /* Stats Bar */
+  .stats-bar {
+    max-width: 720px;
+    margin: -14px auto 20px;
+    padding: 0 16px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .stats-inner {
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-md);
+    border: 1px solid var(--border-light);
+  }
+
+  .stat-item {
+    text-align: center;
+    flex: 1;
+  }
+
+  .stat-item:not(:last-child) {
+    border-right: 1px solid var(--border-light);
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    line-height: 1;
+  }
+
+  .stat-value.correct { color: var(--green); }
+  .stat-value.wrong { color: var(--red); }
+  .stat-value.total { color: var(--text-primary); }
+
+  .stat-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  /* Main Content */
+  .main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px 100px;
+  }
+
+  /* Topic Filter */
+  .topic-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0 16px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .topic-bar::-webkit-scrollbar { display: none; }
+
+  .topic-chip {
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+    font-family: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+  }
+
+  .topic-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .topic-chip.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  /* Question Card */
+  .question-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    border: 1.5px solid var(--border-light);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+    margin-bottom: 20px;
+    animation: slideUp 0.4s ease;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border-light);
+    background: var(--bg-warm);
+  }
+
+  .question-number {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .difficulty-tag {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.3px;
+  }
+  .difficulty-tag.basic { background: var(--green-light); color: var(--green); }
+  .difficulty-tag.moderate { background: var(--yellow-light); color: #E08A00; }
+  .difficulty-tag.advanced { background: var(--red-light); color: var(--red); }
+
+  .question-body {
+    padding: 24px 20px;
+  }
+
+  .question-sentence {
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--text-primary);
+    font-weight: 500;
+    margin-bottom: 24px;
+    letter-spacing: 0.01em;
+  }
+
+  .question-sentence .part-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    vertical-align: super;
+    margin-left: 2px;
+  }
+
+  .question-sentence .separator {
+    color: var(--border);
+    margin: 0 2px;
+  }
+
+  /* Options */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 480px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg-card);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .option-btn:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .option-btn.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .option-btn.disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+
+  .option-btn.correct-answer {
+    border-color: var(--green) !important;
+    background: var(--green-bg) !important;
+    opacity: 1 !important;
+  }
+
+  .option-btn.wrong-answer {
+    border-color: var(--red) !important;
+    background: var(--red-bg) !important;
+    opacity: 1 !important;
+  }
+
+  .option-letter {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-secondary);
+    font-family: 'JetBrains Mono', monospace;
+    flex-shrink: 0;
+    border: 1.5px solid var(--border);
+    transition: all 0.2s ease;
+  }
+
+  .option-btn.selected .option-letter {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .option-btn.correct-answer .option-letter {
+    background: var(--green);
+    color: white;
+    border-color: var(--green);
+  }
+
+  .option-btn.wrong-answer .option-letter {
+    background: var(--red);
+    color: white;
+    border-color: var(--red);
+  }
+
+  .option-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+
+  /* Check Button */
+  .check-btn-wrap {
+    padding: 16px 20px 20px;
+  }
+
+  .check-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: var(--radius-md);
+    background: var(--accent);
+    color: white;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .check-btn:hover:not(:disabled) {
+    background: var(--accent-dark);
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .check-btn:disabled {
+    background: var(--border);
+    cursor: not-allowed;
+    color: var(--text-muted);
+  }
+
+  .next-btn {
+    background: var(--text-primary);
+  }
+
+  .next-btn:hover:not(:disabled) {
+    background: #333;
+  }
+
+  /* Result Banner */
+  .result-banner {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    animation: slideDown 0.3s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-banner.correct {
+    background: var(--green-bg);
+    color: var(--green);
+    border-top: 2px solid var(--green);
+  }
+
+  .result-banner.wrong {
+    background: var(--red-bg);
+    color: var(--red);
+    border-top: 2px solid var(--red);
+  }
+
+  .result-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  /* Explanation Panel */
+  .explanation-panel {
+    border-top: 1px solid var(--border-light);
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .explanation-section {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+  }
+
+  .explanation-section:last-child {
+    border-bottom: none;
+  }
+
+  .section-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    margin-bottom: 10px;
+  }
+
+  .section-tag.answer { background: var(--green-light); color: var(--green); }
+  .section-tag.samjhiye { background: #FFF3E0; color: #E65100; }
+  .section-tag.rule { background: #E3F2FD; color: #1565C0; }
+  .section-tag.example { background: #F3E5F5; color: #7B1FA2; }
+
+  .section-content {
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-size: 15px;
+    line-height: 1.8;
+    color: var(--text-primary);
+  }
+
+  .section-content .correct-sentence {
+    background: var(--green-light);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    margin-top: 8px;
+    display: block;
+    border-left: 3px solid var(--green);
+  }
+
+  .section-content .shortcut {
+    background: var(--yellow-light);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    margin-top: 10px;
+    display: block;
+    border-left: 3px solid var(--yellow);
+  }
+
+  .section-content .example-sentence {
+    background: #F3E5F5;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    margin-top: 8px;
+    display: block;
+    border-left: 3px solid #9C27B0;
+    font-style: italic;
+  }
+
+  .exam-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+
+  .empty-state .emoji {
+    font-size: 48px;
+    margin-bottom: 16px;
+  }
+
+  .empty-state p {
+    font-size: 16px;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    line-height: 1.7;
+  }
+
+  /* Progress Bar */
+  .progress-bar-wrap {
+    padding: 0 20px 8px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: var(--border-light);
+    border-radius: 100px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--yellow));
+    border-radius: 100px;
+    transition: width 0.5s ease;
+  }
+
+  /* Footer Watermark */
+  .footer-watermark {
+    margin-top: 40px;
+    padding: 24px 20px 80px;
+    text-align: center;
+  }
+
+  .watermark-divider {
+    width: 40px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--yellow));
+    margin: 0 auto 16px;
+    border-radius: 100px;
+  }
+
+  .watermark-line1 {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .watermark-brand {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
+    margin-bottom: 4px;
+  }
+
+  .watermark-brand span {
+    color: var(--accent);
+  }
+
+  .watermark-tagline {
+    font-size: 13px;
+    color: var(--accent);
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .watermark-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'Noto Sans Devanagari', sans-serif;
+    margin-top: 8px;
+    line-height: 1.5;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .header h1 { font-size: 18px; }
+    .question-sentence { font-size: 15px; }
+    .stats-inner { padding: 12px 14px; }
+    .stat-value { font-size: 18px; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 100px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="header-brand">
+      <div class="header-logo">E</div>
+      <div>
+        <h1>English <span>Sahi Ya Galat?</span></h1>
+        <div class="header-sub">SSC / Banking / Railway — Error Detection Practice</div>
+      </div>
+    </div>
+    <div class="header-credit">
+      <span class="credit-by">by <strong>Kush</strong></span>
+      <span class="credit-tagline">बिहार से, बिहार के लिए</span>
+    </div>
+  </div>
+</div>
+
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat-item">
+      <div class="stat-value total" id="statTotal">0</div>
+      <div class="stat-label">Attempted</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value correct" id="statCorrect">0</div>
+      <div class="stat-label">Correct</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value wrong" id="statWrong">0</div>
+      <div class="stat-label">Wrong</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="statAccuracy" style="color: var(--accent)">0%</div>
+      <div class="stat-label">Accuracy</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topic-bar" id="topicBar"></div>
+  <div id="questionArea"></div>
+  <div class="footer-watermark">
+    <div class="watermark-divider"></div>
+    <div class="watermark-line1">Crafted by Kush</div>
+    <div class="watermark-brand">English <span>Sahi Ya Galat?</span></div>
+    <div class="watermark-tagline">बिहार से, बिहार के लिए</div>
+    <div class="watermark-sub">Ek Bihar ke bhaiya ne banaya, taaki aapki English kabhi weak na rahe.</div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// QUESTION LIBRARY — Your verified, curated content goes here
+// ============================================================
+const QUESTIONS = [
+  {
+    id: 1,
+    topic: "Preposition",
+    difficulty: "basic",
+    parts: {
+      A: "I came",
+      B: "to this place",
+      C: "by walk.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "C",
+    correctedSentence: "I came to this place on foot.",
+    samjhiye: "Hindi mein hum bolte hain \"paidal aaya\" — aur \"bus se, train se\" ki tarah dimaag automatically \"walk se\" → \"by walk\" bana deta hai. Ye seedha Hindi-to-English translation ka jaal hai — natural lagta hai, par galat hai.",
+    asliRule: "\"By\" ke baad sirf vehicle/transport aata hai (by bus, by car, by train). Walking koi vehicle nahi, body ka action hai — isliye iske liye fixed phrase \"on foot\" use hota hai.",
+    shortcut: "Agar engine nahi hai, toh \"by\" nahi! Sirf pair hain = on foot.",
+    example: "She goes to the temple on foot every morning. (Yahan bhi paidal jaane ka matlab hai, isliye \"by walk\" nahi chalega.)",
+    examNote: "SSC CGL/CHSL mein har 2-3 saal mein pakka aata hai — easy marks!"
+  },
+  {
+    id: 2,
+    topic: "Gerund",
+    difficulty: "moderate",
+    parts: {
+      A: "I look forward",
+      B: "to meet",
+      C: "you.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "B",
+    correctedSentence: "I look forward to meeting you.",
+    samjhiye: "\"To\" dekhke dimaag mein seedha infinitive (to + verb) aata hai — \"to meet\", \"to go\", \"to eat\". Lekin yahan \"to\" infinitive wala nahi hai, ye ek preposition (sambandh-soochak shabd) hai. Aur preposition ke baad verb ki -ing form lagti hai.",
+    asliRule: "Kuch fixed phrases hain jinke baad \"to\" preposition ki tarah kaam karta hai, infinitive ki tarah nahi. \"Look forward to\", \"be used to\", \"object to\" — in sab ke baad hamesha -ing form aayegi.",
+    shortcut: "Confusion ho toh \"to\" ke baad \"it\" lagaake dekho — \"I look forward to it\" — \"it\" noun hai, matlab \"to\" preposition hai. Preposition ke baad = -ing!",
+    example: "She is used to waking up early. (NOT \"to wake up\" — yahan bhi \"to\" preposition hai.)",
+    examNote: "SSC aur Banking dono mein favourite — har saal kisi na kisi form mein aata hai!"
+  },
+  {
+    id: 3,
+    topic: "Preposition",
+    difficulty: "moderate",
+    parts: {
+      A: "What is",
+      B: "the time",
+      C: "in your watch?",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "C",
+    correctedSentence: "What is the time by your watch?",
+    samjhiye: "Hindi mein hum kehte hain \"tumhari ghadi mein kya time hai\" — toh dimaag mein seedha \"in your watch\" aa jaata hai. Lekin English mein watch/clock ke saath \"by\" lagta hai jab time poochh rahe ho.",
+    asliRule: "\"By\" ka matlab yahan \"ke anusaar / ke hisaab se\" hai. \"In your watch\" ka matlab hoga ghadi ke andar — matlab ghadi kholke andar dekh rahe ho! Time poochna ho toh hamesha \"by the watch/clock\" bolte hain.",
+    shortcut: "Time = By the watch. Andar ki cheez = In the box. Ghalti mat karo — ghadi mein mat ghuso!",
+    example: "It is 10 o'clock by my watch. (NOT \"in my watch\")",
+    examNote: "Preposition wale errors SSC aur Banking ka favourite topic hai — note kar lo!"
+  },
+  {
+    id: 4,
+    topic: "No Error",
+    difficulty: "advanced",
+    parts: {
+      A: "In many countries, the United Nations",
+      B: "and other internationally organised",
+      C: "peacekeeping forces are trying to keep peace.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "D",
+    correctedSentence: "In many countries, the United Nations and other internationally organised peacekeeping forces are trying to keep peace. (Sentence bilkul sahi hai!)",
+    samjhiye: "\"Internationally\" dekhke dimaag mein lagta hai ki adverb hai aur noun ke pehle nahi aa sakta. Lekin yahan \"internationally\" seedha noun ko modify nahi kar raha — ye \"organised\" (adjective/participle) ko modify kar raha hai. Adverb + Adjective + Noun = bilkul sahi structure hai.",
+    asliRule: "English mein Adverb + Past Participle/Adjective + Noun ek standard pattern hai. Jaise \"highly qualified teacher\", \"beautifully written book\" — in sab mein adverb apne agle adjective ko modify karta hai, noun ko nahi.",
+    shortcut: "Adverb (-ly) ke baad adjective/participle hai toh error NAHI hai — ye pair mein kaam karte hain!",
+    example: "He is a highly skilled worker. (\"Highly\" → \"skilled\" ko modify karta hai, \"worker\" ko nahi — correct hai!)",
+    examNote: "SSC CGL Tier-1 aur Banking PO mein trap question — 70% students galat Part B mark kar dete hain!"
+  },
+  {
+    id: 5,
+    topic: "Subject-Verb",
+    difficulty: "basic",
+    parts: {
+      A: "One of the boys",
+      B: "have gone",
+      C: "to the market.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "B",
+    correctedSentence: "One of the boys has gone to the market.",
+    samjhiye: "\"Boys\" dekhke dimaag mein plural aa jaata hai aur hum \"have\" laga dete hain. Lekin yahan subject \"one\" hai — \"of the boys\" toh sirf bata raha hai ki kaun se group mein se ek. Subject singular hai, toh verb bhi singular hogi.",
+    asliRule: "\"One of the + plural noun\" mein verb hamesha singular lagti hai kyunki subject \"one\" hai. Same rule: \"Each of\", \"Either of\", \"Neither of\" — in sab ke baad singular verb aati hai.",
+    shortcut: "\"One of\" dikhe toh verb singular — \"has\", \"is\", \"was\". Boys pe mat jaao, \"One\" pe jaao!",
+    example: "Each of the students has submitted the assignment. (NOT \"have submitted\")",
+    examNote: "Har SSC exam mein aata hai — sabse basic aur sabse zyada galat hone wala question!"
+  },
+  {
+    id: 6,
+    topic: "Article",
+    difficulty: "moderate",
+    parts: {
+      A: "He is",
+      B: "an unique",
+      C: "person in our class.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "B",
+    correctedSentence: "He is a unique person in our class.",
+    samjhiye: "School mein ratta lagaya tha ki a, e, i, o, u ke pehle \"an\" lagta hai. \"Unique\" mein \"u\" hai toh dimaag \"an\" laga deta hai. Lekin article ka rule spelling pe nahi, SOUND pe depend karta hai — \"unique\" ka pronunciation \"yoo-neek\" hai, jo consonant sound se shuru hota hai.",
+    asliRule: "Article (a/an) ka rule sound pe based hai, spelling pe nahi. Agar word consonant sound se shuru ho toh \"a\" lagega, vowel sound se shuru ho toh \"an\". \"Unique\", \"university\", \"uniform\" — ye sab \"yoo\" sound se shuru hote hain, toh \"a\" lagega.",
+    shortcut: "Kaan se suno, aankh se mat dekho! Sound consonant hai = A, sound vowel hai = AN.",
+    example: "He gave an honest answer. (\"Honest\" mein \"h\" silent hai, sound \"o\" se shuru = \"an\")",
+    examNote: "SSC CHSL aur MTS mein bahut aata hai — article trick yaad rakhna zaroori!"
+  },
+  {
+    id: 7,
+    topic: "Tense",
+    difficulty: "moderate",
+    parts: {
+      A: "I have been living",
+      B: "in Delhi",
+      C: "since five years.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "C",
+    correctedSentence: "I have been living in Delhi for five years.",
+    samjhiye: "Hindi mein \"paanch saal se\" bolte hain — aur \"se\" ka translation \"since\" lag jaata hai. Lekin English mein \"since\" aur \"for\" mein farak hai — since ke baad point of time aata hai (2019, Monday), for ke baad duration/period aata hai (five years, two months).",
+    asliRule: "Since = fixed point of time (since 2019, since morning, since Monday). For = duration/time period (for five years, for two hours, for a long time). Dono ka Hindi mein matlab \"se\" hai, isliye confusion hota hai.",
+    shortcut: "Calendar mein date dikh rahi hai = Since. Ghante/din/saal gin rahe ho = For.",
+    example: "She has been waiting since 3 o'clock. (Yahan specific time hai — 3 o'clock — isliye \"since\")",
+    examNote: "Since vs For — SSC CGL, Banking, Railway sab mein guaranteed aata hai!"
+  },
+  {
+    id: 8,
+    topic: "No Error",
+    difficulty: "moderate",
+    parts: {
+      A: "The climate of Shimla",
+      B: "is better than",
+      C: "that of Delhi.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "D",
+    correctedSentence: "The climate of Shimla is better than that of Delhi. (Sentence bilkul sahi hai!)",
+    samjhiye: "Students aksar \"that of\" dekhke confuse ho jaate hain — lagta hai extra hai ya galat hai. Lekin yahan \"that\" = \"the climate\" ki jagah use hua hai taaki sentence mein repetition na ho. Bina \"that of\" ke comparison climate vs Delhi ho jaata — jo galat hai.",
+    asliRule: "Jab do cheezon ki tulna ho, toh same category ki cheezein compare honi chahiye. Climate ko climate se compare karo, na ki climate ko city se. \"That of\" singular noun ki jagah aata hai, \"those of\" plural ki jagah. Ye comparison ka golden rule hai.",
+    shortcut: "Comparison mein \"X of A\" vs \"___ of B\" — blank mein \"that of\" (singular) ya \"those of\" (plural)!",
+    example: "The population of India is greater than that of Japan. (Population vs population — \"that of\" zaroori hai.)",
+    examNote: "SSC CGL Tier-1 aur Banking PO mein trap — 60% students \"that of\" ko error samajh lete hain!"
+  },
+  {
+    id: 9,
+    topic: "Confusion",
+    difficulty: "moderate",
+    parts: {
+      A: "In 1989, the government",
+      B: "did an about-face and Iran restored",
+      C: "it's family planning program.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "C",
+    correctedSentence: "In 1989, the government did an about-face and Iran restored its family planning program.",
+    samjhiye: "\"It's\" aur \"its\" — ye dono dekhne mein almost same lagte hain, isliye dimaag farak nahi pakadta. Hindi mein \"uska\" ek hi word hai, toh hum English mein bhi dono ko same samajh lete hain. Lekin English mein apostrophe (') lagane se matlab hi badal jaata hai.",
+    asliRule: "\"It's\" = \"it is\" ya \"it has\" (short form/contraction). \"Its\" = \"uska/uski\" (possession dikhata hai). Yahan Iran apna program restore kar raha hai — matlab possession hai, toh \"its\" sahi hai, bina apostrophe ke.",
+    shortcut: "\"It's\" ki jagah \"it is\" bol ke dekho — agar sentence sahi lage toh it's sahi hai. Nahi lage toh \"its\" lagao!",
+    example: "The dog wagged its tail. (NOT \"it's tail\" — kutte ki poonchh = possession, toh \"its\")",
+    examNote: "SSC CGL aur Banking PO mein ye sneaky question hai — bahut students apostrophe ka farak miss kar dete hain!"
+  },
+  {
+    id: 10,
+    topic: "Verb Usage",
+    difficulty: "moderate",
+    parts: {
+      A: "This building",
+      B: "comprises of six houses,",
+      C: "three parking lots and one basement.",
+      D: null
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "B",
+    correctedSentence: "This building comprises six houses, three parking lots and one basement.",
+    samjhiye: "Hindi mein hum bolte hain \"is building mein chhe ghar hain\" — \"mein\" ki wajah se dimaag \"of\" laga deta hai. Aur \"consist of\" pattern yaad hone ki wajah se \"comprises of\" bhi natural lagta hai. Lekin \"comprise\" aur \"consist\" ke rules alag hain.",
+    asliRule: "\"Comprise\" ke baad kabhi \"of\" nahi lagta — ye directly apna object leta hai. \"The team comprises five members.\" Lekin \"consist\" ke baad hamesha \"of\" lagta hai — \"The team consists of five members.\" Dono ka matlab same hai, lekin grammar alag hai.",
+    shortcut: "Comprise = of nahi! Consist = of hamesha! Dono ka matlab ek, par grammar alag — mix mat karo!",
+    example: "The committee consists of ten members. (Yahan \"consists of\" sahi hai — lekin \"comprises of\" likhte toh galat hota!)",
+    examNote: "Banking PO aur SSC CGL Tier-2 mein vocabulary-based error ke roop mein aata hai — tricky!"
+  },
+  {
+    id: 11,
+    topic: "Subject-Verb",
+    difficulty: "advanced",
+    parts: {
+      A: "The report, which the internal auditor had insisted",
+      B: "should have been submitted before the board meeting,",
+      C: "were eventually uploaded",
+      D: "two hours after the deadline."
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "C",
+    correctedSentence: "The report, which the internal auditor had insisted should have been submitted before the board meeting, was eventually uploaded two hours after the deadline.",
+    samjhiye: "Sentence bahut lamba hai aur beech mein \"which...meeting\" wala clause (upvakya) aane ki wajah se dimaag bhool jaata hai ki asli subject kya tha. \"Auditor\", \"meeting\" — sab ghoom rahe hain dimaag mein. Lekin asli subject \"The report\" hai jo singular hai, aur verb \"were\" plural laga di — yahi trap hai.",
+    asliRule: "Chahe beech mein kitna bhi lamba clause aaye, verb hamesha apne main subject se agree karegi. Yahan main subject \"The report\" (singular) hai, toh verb \"was\" honi chahiye, \"were\" nahi. Beech ke clause ko mentally bracket mein daal do aur dekho: \"The report [...] were uploaded\" — galat sunai dega!",
+    shortcut: "Lamba sentence ho toh beech ka sab kuch hatao — sirf subject aur verb padhke check karo: \"The report...were\" = galat!",
+    example: "The list of items that were ordered last week was delivered today. (\"List\" singular hai, toh \"was\" — \"items\" pe mat jaao!)",
+    examNote: "SSC CGL Tier-2 aur Banking PO Mains mein aata hai — advanced level, isse solve kar liya toh topper material ho!"
+  },
+  {
+    id: 12,
+    topic: "Subjunctive",
+    difficulty: "advanced",
+    parts: {
+      A: "If she be found guilty of any misconduct during her tenure,",
+      B: "the disciplinary committee reserves the right",
+      C: "to withhold her pending dues",
+      D: "or initiate further legal action."
+    },
+    noErrorLabel: "No error",
+    correctAnswer: "A",
+    correctedSentence: "If she is found guilty of any misconduct during her tenure, the disciplinary committee reserves the right to withhold her pending dues or initiate further legal action.",
+    samjhiye: "\"If she be\" padh ke lagta hai ki ye formal ya legal English hai — aur formal mein aisa hi likhte honge. Lekin modern English mein \"be\" ka ye use (subjunctive mood) sirf kuch specific structures mein hota hai jaise suggestions (\"I suggest that he be promoted\"). Conditional sentences mein \"if\" ke baad normal verb form aati hai, subjunctive nahi.",
+    asliRule: "\"If + subject + be\" wala old-style subjunctive modern English mein conditional sentences ke liye use nahi hota. Sahi form hai: \"If she is found\" (present simple passive). Subjunctive \"be\" sirf suggest/recommend/insist type verbs ke baad \"that\" clause mein aata hai, \"if\" clause mein nahi.",
+    shortcut: "\"If\" ke baad \"be\" akela dikhe toh 99% galat hai — \"If she is/was/were\" hona chahiye!",
+    example: "If he is selected for the post, he will join immediately. (NOT \"If he be selected\" — conditional mein normal verb form!)",
+    examNote: "SSC CGL Tier-2 aur Banking PO ka advanced level question — ye aata hai toh topper aur average mein farak dikhta hai!"
+  }
+];
+
+// ============================================================
+// APP STATE
+// ============================================================
+let state = {
+  currentIndex: 0,
+  selectedOption: null,
+  answered: false,
+  stats: { total: 0, correct: 0, wrong: 0 },
+  activeTopic: "All",
+  filteredQuestions: [...QUESTIONS]
+};
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+function getTopics() {
+  const topics = [...new Set(QUESTIONS.map(q => q.topic))];
+  return ["All", ...topics];
+}
+
+function renderTopicBar() {
+  const bar = document.getElementById('topicBar');
+  bar.innerHTML = getTopics().map(t => 
+    `<button class="topic-chip ${state.activeTopic === t ? 'active' : ''}" onclick="setTopic('${t}')">${t === 'All' ? 'सभी Topics' : t}</button>`
+  ).join('');
+}
+
+function setTopic(topic) {
+  state.activeTopic = topic;
+  state.filteredQuestions = topic === 'All' ? [...QUESTIONS] : QUESTIONS.filter(q => q.topic === topic);
+  state.currentIndex = 0;
+  state.selectedOption = null;
+  state.answered = false;
+  renderTopicBar();
+  renderQuestion();
+}
+
+function renderStats() {
+  document.getElementById('statTotal').textContent = state.stats.total;
+  document.getElementById('statCorrect').textContent = state.stats.correct;
+  document.getElementById('statWrong').textContent = state.stats.wrong;
+  const pct = state.stats.total > 0 ? Math.round((state.stats.correct / state.stats.total) * 100) : 0;
+  document.getElementById('statAccuracy').textContent = pct + '%';
+}
+
+function renderQuestion() {
+  const area = document.getElementById('questionArea');
+  
+  if (state.filteredQuestions.length === 0) {
+    area.innerHTML = `<div class="empty-state"><div class="emoji">📚</div><p>Is topic mein abhi questions nahi hain.<br>Doosra topic try karo!</p></div>`;
+    return;
+  }
+
+  const q = state.filteredQuestions[state.currentIndex];
+  const diffLabel = q.difficulty === 'basic' ? 'Basic' : q.difficulty === 'moderate' ? 'Moderate' : 'Advanced';
+  const diffEmoji = q.difficulty === 'basic' ? '🟢' : q.difficulty === 'moderate' ? '🟡' : '🔴';
+  
+  // Build sentence display
+  const sentenceParts = [];
+  ['A', 'B', 'C'].forEach(key => {
+    if (q.parts[key]) {
+      sentenceParts.push(`${q.parts[key]} <span class="part-label">(${key})</span>`);
+    }
+  });
+  const sentenceHTML = sentenceParts.join(' <span class="separator">/</span> ');
+
+  // Build options
+  const options = [];
+  ['A', 'B', 'C'].forEach(key => {
+    if (q.parts[key]) {
+      options.push({ key, label: `Part ${key}` });
+    }
+  });
+  options.push({ key: 'D', label: q.noErrorLabel || 'No error' });
+
+  const optionsHTML = options.map(opt => {
+    let classes = 'option-btn';
+    if (state.answered) {
+      classes += ' disabled';
+      if (opt.key === q.correctAnswer) classes += ' correct-answer';
+      if (state.selectedOption === opt.key && opt.key !== q.correctAnswer) classes += ' wrong-answer';
+    } else if (state.selectedOption === opt.key) {
+      classes += ' selected';
+    }
+    return `<button class="${classes}" onclick="selectOption('${opt.key}')">
+      <span class="option-letter">${opt.key}</span>
+      <span class="option-text">${opt.label}</span>
+    </button>`;
+  }).join('');
+
+  // Progress
+  const progress = ((state.currentIndex + 1) / state.filteredQuestions.length) * 100;
+
+  let html = `
+    <div class="question-card">
+      <div class="question-header">
+        <span class="question-number">Q${state.currentIndex + 1} / ${state.filteredQuestions.length}</span>
+        <span class="difficulty-tag ${q.difficulty}">${diffEmoji} ${diffLabel}</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-track"><div class="progress-fill" style="width: ${progress}%"></div></div>
+      </div>
+      <div class="question-body">
+        <div class="question-sentence">${sentenceHTML}</div>
+        <div class="options-grid">${optionsHTML}</div>
+      </div>`;
+
+  if (!state.answered) {
+    html += `<div class="check-btn-wrap">
+      <button class="check-btn" ${state.selectedOption ? '' : 'disabled'} onclick="checkAnswer()">
+        जवाब देखें →
+      </button>
+    </div>`;
+  }
+
+  if (state.answered) {
+    const isCorrect = state.selectedOption === q.correctAnswer;
+    html += `
+      <div class="result-banner ${isCorrect ? 'correct' : 'wrong'}">
+        <span class="result-icon">${isCorrect ? '✅' : '❌'}</span>
+        <span>${isCorrect ? 'Bilkul sahi! Bahut badhiya!' : 'Galat ho gaya — par koi baat nahi, samjho aur aage badho!'}</span>
+      </div>
+      <div class="explanation-panel">
+        <div class="explanation-section">
+          <span class="section-tag answer">✅ Sahi Jawab</span>
+          <div class="section-content">
+            <span class="correct-sentence">${q.correctedSentence}</span>
+          </div>
+        </div>
+        <div class="explanation-section">
+          <span class="section-tag samjhiye">🧠 Samjhiye Kyun</span>
+          <div class="section-content">${q.samjhiye}</div>
+        </div>
+        <div class="explanation-section">
+          <span class="section-tag rule">📖 Asli Rule</span>
+          <div class="section-content">
+            ${q.asliRule}
+            <span class="shortcut">🎯 ${q.shortcut}</span>
+          </div>
+        </div>
+        <div class="explanation-section">
+          <span class="section-tag example">💡 Ek Aur Example</span>
+          <div class="section-content">
+            <span class="example-sentence">${q.example}</span>
+          </div>
+        </div>
+        <div class="explanation-section">
+          <div class="exam-note">${q.examNote}</div>
+        </div>
+      </div>
+      <div class="check-btn-wrap">
+        <button class="check-btn next-btn" onclick="nextQuestion()">
+          Agla Question →
+        </button>
+      </div>`;
+  }
+
+  html += `</div>`;
+  area.innerHTML = html;
+}
+
+// ============================================================
+// INTERACTION HANDLERS
+// ============================================================
+function selectOption(key) {
+  if (state.answered) return;
+  state.selectedOption = key;
+  renderQuestion();
+}
+
+function checkAnswer() {
+  if (!state.selectedOption || state.answered) return;
+  state.answered = true;
+  const q = state.filteredQuestions[state.currentIndex];
+  state.stats.total++;
+  if (state.selectedOption === q.correctAnswer) {
+    state.stats.correct++;
+  } else {
+    state.stats.wrong++;
+  }
+  renderStats();
+  renderQuestion();
+
+  // Scroll to result
+  setTimeout(() => {
+    const banner = document.querySelector('.result-banner');
+    if (banner) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 100);
+}
+
+function nextQuestion() {
+  state.currentIndex = (state.currentIndex + 1) % state.filteredQuestions.length;
+  state.selectedOption = null;
+  state.answered = false;
+  renderQuestion();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ============================================================
+// INIT
+// ============================================================
+renderTopicBar();
+renderStats();
+renderQuestion();
+</script>
+
+</body>
+</html>
